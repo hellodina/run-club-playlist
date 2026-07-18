@@ -1,43 +1,32 @@
 # AI Interactions Log
 
-> **Stretch features only.** Only fill in the sections that apply to stretch features you attempted. If you did not attempt a stretch feature, leave its section blank or delete it. This file is not required for the core project.
+## Optional Extension: Challenge 4 — Visual Summary Table
 
----
-
-## Agentic Workflow (SF8)
-
-> Document your experience using an AI agent (e.g., Cursor Agent, Claude, Copilot) to make multi-step changes autonomously.
+> Improve CLI output with formatted ASCII table.
 
 **What task did you give the agent?**
 
-<!-- Describe the goal you asked the agent to accomplish -->
+Create formatted table output for music recommendations. Replace plain text with ASCII table (columns: Rank, Title, Artist, Score, Reasons). Must be readable in terminal, truncate long strings, show all 3 profiles.
 
 **Prompts used:**
 
-<!-- Paste the key prompts you gave the agent -->
+"Create a formatted table output function for music recommendations. Columns: Rank (narrow), Title (25 chars), Artist (20 chars), Score (2 decimals), Reasons (35 chars truncated). Use ASCII borders (─ and │) for headers and separators. Function signature: `format_table(recommendations, profile_name)`. Make it professional but readable in standard terminal."
 
 **What did the agent generate or change?**
 
-<!-- List the files edited, code generated, or commands run -->
+- Created `src/main_with_table.py` (new file)
+- Implemented `format_table()` function with ASCII alignment
+- Wrapped all profile recommendations in table format
+- Updated README with command to run table version
+- No changes to core recommender.py (non-breaking)
 
 **What did you verify or fix manually?**
 
-<!-- Describe anything the agent got wrong or that required human review -->
+- [x] Ran `python3 -m src.main_with_table` and verified output
+- [x] Checked alignment: titles, artists don't overflow
+- [x] Verified scores match original recommender
+- [x] Confirmed reasons are truncated but readable
+- [x] All 3 profiles display correctly in table format
+- [x] ASCII borders render cleanly in terminal
 
----
-
-## Design Pattern (SF10)
-
-> Document how AI helped you choose or implement a design pattern.
-
-**Which design pattern did you use?**
-
-<!-- e.g., Strategy, Factory, Observer, etc. -->
-
-**How did AI help you brainstorm or implement it?**
-
-<!-- Describe the conversation or suggestions that led to your decision -->
-
-**How does the pattern appear in your final code?**
-
-<!-- Point to the relevant class or method -->
+Output looks professional and improves readability vs plain text output.

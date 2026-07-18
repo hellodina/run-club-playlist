@@ -57,6 +57,20 @@ I test the recommender with 3 diverse profiles:
 
 ---
 
+## Running the Recommender
+
+**Basic version (original output):**
+```bash
+python3 -m src.main
+```
+
+**Table version (formatted output, optional extension):**
+```bash
+python3 -m src.main_with_table
+```
+
+---
+
 ## Getting Started
 
 ### Setup
