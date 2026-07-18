@@ -17,17 +17,43 @@ Replace this paragraph with your own summary of what your version does.
 
 ## How The System Works
 
-Explain your design in plain language.
+My recommender uses **genre, mood, and energy** to match songs to a user's taste.
 
-Some prompts to answer:
+### Data
+- **Songs:** 16 total songs in `data/songs.csv` (10 starter + 6 new)
+- **Features per song:** genre, mood, energy, tempo_bpm, valence, danceability, acousticness
+- **Genres:** pop, lofi, rock, ambient, jazz, synthwave, indie pop, hip-hop, country, R&B
+- **Moods:** happy, chill, intense, moody, relaxed, focused, dreamy, melancholic, uplifting
 
-- What features does each `Song` use in your system
-  - For example: genre, mood, energy, tempo
-- What information does your `UserProfile` store
-- How does your `Recommender` compute a score for each song
-- How do you choose which songs to recommend
+### User Profile
+Each user provides:
+- `favorite_genre` (e.g., "pop", "hip-hop", "lofi")
+- `favorite_mood` (e.g., "happy", "energetic", "focused")
+- `target_energy` (0.0 = mellow, 1.0 = intense)
 
-You can include a simple diagram or bullet list if helpful.
+### Scoring Logic (Algorithm Recipe)
+For each song, I calculate a score:
+- **+2.0 points** if genre matches user's favorite (strongest signal)
+- **+1.0 point** if mood matches user's favorite (moderate signal)
+- **0.0 to 1.0 bonus** based on energy proximity (closer to target energy = higher bonus)
+
+**Energy Bonus Formula:** `max(0, 1.0 - |song.energy - user.target_energy|)`
+- If user wants energy 0.8 and song has 0.82, bonus = 1.0 - 0.02 = 0.98
+- If user wants energy 0.8 and song has 0.3, bonus = 1.0 - 0.5 = 0.5
+
+The system then sorts all songs by score (highest first) and returns the top 5 with explanations.
+
+### Test Personas
+I test the recommender with 3 diverse profiles:
+1. **Gym Rat** — hip-hop, energetic, energy 0.9
+2. **Study Buddy** — lofi, focused, energy 0.3
+3. **Country Dreamer** — country, dreamy, energy 0.4
+
+### Known Biases & Limitations
+- **Genre dominance:** Genre matches are worth 2.0 points (the most), so mood and energy are secondary
+- **Small dataset:** Only 16 songs limits diversity; some genres/moods are underrepresented
+- **Exact matching:** The system only rewards exact matches (e.g., "pop" matches "pop", but "indie pop" might not match "pop")
+- **Missing features:** The system ignores artist popularity, release date, and cultural context
 
 ---
 
@@ -68,18 +94,86 @@ You can add more tests in `tests/test_recommender.py`.
 
 ## Sample Recommendation Output
 
-Paste a sample of your recommender's output here as a text block so a reader can see what it produces:
+Run `python3 -m src.main` to test all 3 profiles. Output:
 
 ```
-# e.g.:
-# User profile: genre=indie, mood=chill, energy=low
-# Recommendations:
-#   1. ...
-#   2. ...
-#   3. ...
-```
+============================================================
+Profile: Gym Rat
+Taste: hip-hop, energetic, energy 0.9
+============================================================
 
-**Screenshot or video** *(optional)*: <!-- Insert a screenshot or demo video link here -->
+1. Street Cipher (Hard Flow)
+   Score: 2.99
+   genre match (+2.0) + energy similarity (+0.99)
+
+2. Beat Drop Glory (MC Rise)
+   Score: 2.95
+   genre match (+2.0) + energy similarity (+0.95)
+
+3. Storm Runner (Voltline)
+   Score: 0.99
+   energy similarity (+0.99)
+
+4. Gym Hero (Max Pulse)
+   Score: 0.97
+   energy similarity (+0.97)
+
+5. Sunrise City (Neon Echo)
+   Score: 0.92
+   energy similarity (+0.92)
+
+
+============================================================
+Profile: Study Buddy
+Taste: lofi, focused, energy 0.3
+============================================================
+
+1. Focus Flow (LoRoom)
+   Score: 3.90
+   genre match (+2.0) + mood match (+1.0) + energy similarity (+0.90)
+
+2. Library Rain (Paper Lanterns)
+   Score: 2.95
+   genre match (+2.0) + energy similarity (+0.95)
+
+3. Midnight Coding (LoRoom)
+   Score: 2.88
+   genre match (+2.0) + energy similarity (+0.88)
+
+4. Spacewalk Thoughts (Orbit Bloom)
+   Score: 0.98
+   energy similarity (+0.98)
+
+5. Floating Dreams (Velvet Groove)
+   Score: 0.95
+   energy similarity (+0.95)
+
+
+============================================================
+Profile: Country Dreamer
+Taste: country, dreamy, energy 0.4
+============================================================
+
+1. Dusty Roads Home (Country Soul)
+   Score: 3.98
+   genre match (+2.0) + mood match (+1.0) + energy similarity (+0.98)
+
+2. Sunset Ballad (The Rustlers)
+   Score: 2.72
+   genre match (+2.0) + energy similarity (+0.72)
+
+3. Floating Dreams (Velvet Groove)
+   Score: 1.95
+   mood match (+1.0) + energy similarity (+0.95)
+
+4. Focus Flow (LoRoom)
+   Score: 1.00
+   energy similarity (+1.00)
+
+5. Midnight Coding (LoRoom)
+   Score: 0.98
+   energy similarity (+0.98)
+```
 
 ---
 
