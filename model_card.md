@@ -2,101 +2,118 @@
 
 ## 1. Model Name  
 
-Give your model a short, descriptive name.  
-Example: **VibeFinder 1.0**  
+**VibeFinder 1.0**  
 
 ---
 
 ## 2. Intended Use  
 
-Describe what your recommender is designed to do and who it is for. 
+VibeFinder suggests songs based on user taste (genre, mood, energy). Built for classroom learning, not production use.
 
-Prompts:  
-
-- What kind of recommendations does it generate  
-- What assumptions does it make about the user  
-- Is this for real users or classroom exploration  
+Assumes user can articulate their taste in 3 dimensions. Works best for users with clear genre preference. Not designed for real-world discovery (which needs collaborative filtering, trends, artist data, etc.).  
 
 ---
 
 ## 3. How the Model Works  
 
-Explain your scoring approach in simple language.  
+User gives 3 inputs: favorite genre, favorite mood, target energy (0=mellow, 1=intense).
 
-Prompts:  
+System scores each song:
+- Genre match? +2.0 points
+- Mood match? +1.0 point
+- Energy close to target? 0 to 1.0 bonus (closer = higher)
 
-- What features of each song are used (genre, energy, mood, etc.)  
-- What user preferences are considered  
-- How does the model turn those into a score  
-- What changes did you make from the starter logic  
+Example: User wants pop + happy + energy 0.8. Song "Sunrise City" (pop, happy, 0.82 energy) scores 3.98 (2.0 + 1.0 + 0.98).
 
-Avoid code here. Pretend you are explaining the idea to a friend who does not program.
+Songs ranked by score. Top 5 returned with explanations of why they ranked.
+
+No ML. No learning. Pure rule-based scoring. Algorithm recipe locked in code.
 
 ---
 
 ## 4. Data  
 
-Describe the dataset the model uses.  
+16 songs total. 10 starter + 6 new (added hip-hop, country, R&B, dreamy, melancholic, uplifting moods).
 
-Prompts:  
+Genres: pop (2), lofi (3), rock (1), ambient (1), jazz (1), synthwave (1), indie pop (1), hip-hop (2), country (2), R&B (2).
 
-- How many songs are in the catalog  
-- What genres or moods are represented  
-- Did you add or remove data  
-- Are there parts of musical taste missing in the dataset  
+Moods: happy, chill, intense, moody, relaxed, focused, dreamy, melancholic, uplifting.
+
+Missing: Classical, electronic, K-pop, reggae, metal. Missing moods: sad, angry, nostalgic, euphoric.
+
+No audio features. No lyrical content. No artist metadata. No popularity metrics.
+
+Dataset hand-picked, not representative of real music ecosystem.  
 
 ---
 
 ## 5. Strengths  
 
-Where does your system seem to work well  
+Works well for users with exact genre match in dataset. Genre Rat (hip-hop) and Study Buddy (lofi) get good recommendations.
 
-Prompts:  
+Energy bonus helps when genre/mood miss. Prevents all-or-nothing scoring.
 
-- User types for which it gives reasonable results  
-- Any patterns you think your scoring captures correctly  
-- Cases where the recommendations matched your intuition  
+Explanations show WHY each song ranked. Transparency matters.
+
+Stable. Changing weights doesn't flip ranking (good for confidence, bad for flexibility).  
 
 ---
 
 ## 6. Limitations and Bias 
 
-Where the system struggles or behaves unfairly. 
+System only uses genre, mood, energy. Misses artist, lyrics, cultural context, trends.
 
-Prompts:  
+Genre matching too strict. Exact match required. "Indie rock" ≠ "indie pop". Users seeking missing genres get no match bonus.
 
-- Features it does not consider  
-- Genres or moods that are underrepresented  
-- Cases where the system overfits to one preference  
-- Ways the scoring might unintentionally favor some users  
+Mood matching exact. "Energetic" ≠ "intense" even though similar. Limits flexibility.
+
+Energy bonus continuous but weak (max +1.0) vs genre match (+2.0). Genre dominates everything.
+
+Dataset small (16 songs) and unbalanced. Pop has 2 songs, R&B has 2, but some genres sparse. Small pool limits diversity for any user.
+
+Energy targets vs moods can contradict. User asked for "chill" mood + 0.95 energy gets high-energy chill songs. System doesn't catch conflict.
+
+No artist deduplication. Top 5 could be 5 songs from same artist if they all rank high.
+
+User preference tied to exact CSV values. Preference outside dataset range (e.g., energy 1.1) behaves unexpectedly.  
 
 ---
 
 ## 7. Evaluation  
 
-How you checked whether the recommender behaved as expected. 
+Tested 6 profiles total:
 
-Prompts:  
+**3 Standard profiles:**
+- Gym Rat (hip-hop, energetic, 0.9): Gets hip-hop songs ✓
+- Study Buddy (lofi, focused, 0.3): Gets lofi songs ✓
+- Country Dreamer (country, dreamy, 0.4): Gets country songs ✓
 
-- Which user profiles you tested  
-- What you looked for in the recommendations  
-- What surprised you  
-- Any simple tests or comparisons you ran  
+**3 Stress test profiles:**
+- Paradox User (ambient, chill, 0.95 energy): Contradictory prefs exposed. Genre match wins despite energy conflict.
+- Indie Seeker (indie rock, intense, 0.7): No genre match in dataset. Fails hard. Falls back to mood only.
+- Minimalist (ambient, dreamy, 0.1): Works well. Finds low-energy songs.
 
-No need for numeric metrics unless you created some.
+Surprise: Indie Seeker with missing genre gets ~1/3 score of matched users. Genre dominance real.
+
+Weight experiment: Halving genre + doubling energy kept same top 3 for all tested profiles. Ranking stable.
 
 ---
 
 ## 8. Future Work  
 
-Ideas for how you would improve the model next.  
+Fuzzy genre matching. "Indie rock" should partially match "indie pop". Use substring or category hierarchy.
 
-Prompts:  
+Catch contradictory preferences. Warn if user asks for "chill" mood + high energy.
 
-- Additional features or preferences  
-- Better ways to explain recommendations  
-- Improving diversity among the top results  
-- Handling more complex user tastes  
+Add artist deduplication. Don't return 3 songs from same artist.
+
+Expand dataset. 16 songs tiny. Need 100+ for real testing.
+
+Add popularity/recency. Should old songs rank same as new hits?
+
+Collaborative filtering. Learn from other users' taste, not just song attributes.
+
+Lyrical analysis. Current system ignores what songs are about.  
 
 ---
 

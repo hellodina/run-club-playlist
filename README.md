@@ -179,25 +179,34 @@ Taste: country, dreamy, energy 0.4
 
 ## Experiments You Tried
 
-Use this section to document the experiments you ran. For example:
+**Weight Shift Experiment:** Halved genre weight (2.0→1.0), doubled energy weight (1.0→2.0).
 
-- What happened when you changed the weight on genre from 2.0 to 0.5
-- What happened when you added tempo or valence to the score
-- How did your system behave for different types of users
+Result: Top 3 recommendations stayed same for both Gym Rat and Study Buddy. Scores shifted but ranking preserved. Genre signal so strong that halving it doesn't flip order.
+
+**Stress Testing:** Tested 3 edge case profiles:
+- Paradox User (wants ambient + chill but energy 0.95): Got genre match but poor energy fit. Contradiction not caught.
+- Indie Seeker (wants indie rock, missing from dataset): Zero genre match. Score ~1/3 of matched users.
+- Minimalist (wants very low energy 0.1): Works well. System handles low energy fine.
+
+**Finding:** Genre dominance is real. Missing genre kills recommendations. Energy bonus insufficient to compensate.
 
 ---
 
 ## Limitations and Risks
 
-Summarize some limitations of your recommender.
+**Genre matching too strict.** Exact match only. "Indie rock" gets no match bonus from "indie pop". Missing one genre cripples recommendations.
 
-Examples:
+**Small dataset.** 16 songs limits discovery. Some genres sparse. Top 5 could all be same artist.
 
-- It only works on a tiny catalog
-- It does not understand lyrics or language
-- It might over favor one genre or mood
+**Contradictions not caught.** User can request "chill" mood + 0.95 energy (contradictory). System ranks anyway.
 
-You will go deeper on this in your model card.
+**No context.** System ignores lyrics, trends, artist, release date, popularity. Only sees 3 attributes.
+
+**Energy bonus weak.** Genre +2.0 points dominates energy 0-1.0 bonus. Energy only matters when genres tied.
+
+**Exact mood matching.** "Energetic" ≠ "intense" even if semantically similar.
+
+See model_card.md for full analysis.
 
 ---
 
