@@ -119,10 +119,18 @@ Lyrical analysis. Current system ignores what songs are about.
 
 ## 9. Personal Reflection  
 
-A few sentences about your experience.  
+Building VibeFinder showed me that "AI recommendations" are mostly math on attributes, not magic. Every ranking is a weighted sum. Every recommendation has reasons.
 
-Prompts:  
+Biggest surprise: How much one design choice matters. Genre gets 2x more weight than mood. Half the time it determined everything. Change one number from 2.0 to 1.0 and you might think it breaks. It doesn't. The ranking stays same. Inflexibility is baked in early.
 
-- What you learned about recommender systems  
-- Something unexpected or interesting you discovered  
-- How this changed the way you think about music recommendation apps  
+Missing genres broke the system hard. User wanted indie rock, dataset had indie pop. No match = score tanked. Real Spotify doesn't work this way. They have millions of songs AND they learn from other users' behavior, not just attributes. My system is "content-based filtering" (look at what the song is) vs "collaborative filtering" (look at what users like).
+
+Contradictions exposed gaps. Ask for chill + high energy, system doesn't complain. It just ranks. A real system might ask "are you sure?" or warn "these are opposites."
+
+Using AI helped. I asked Claude to generate songs for my dataset, design the scoring logic, test edge cases. But I had to verify everything. One generated song had energy 1.2 (impossible). Generated explanations sometimes made sense, sometimes didn't. I learned to prompt carefully: "Show me the math" not "make it work."
+
+Cleaned-up data matters. My CSV has consistent types, known ranges. Real music data is messy. Artists have 100 spellings. Genres overlap (metal-rock, indie-rock-alternative). Energy on 0-1 scale? Real platforms use 0-100 or category tags.
+
+This changed how I think about Spotify playlists. What I thought was "Spotify knows me" is partly algorithmic luck. If Spotify's weights say "genre > mood" and I happen to love one genre, I'll get great recs. If I want an undersupported genre, I'm invisible. Real services fix this with collaborative data (what similar users liked) and editorial teams (humans pick too).
+
+Small dataset = small insights. With 16 songs I can't really test filter bubbles or diversity failures. Real Spotify has millions. At scale, biases compound. If the algorithm favors pop, pop gets promoted more, gets more listens, climbs metrics, gets promoted more. My system just ranks once and stops.  

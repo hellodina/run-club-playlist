@@ -212,14 +212,11 @@ See model_card.md for full analysis.
 
 ## Reflection
 
-Read and complete `model_card.md`:
+**How recommenders turn data into predictions:** It's math. User preferences + song attributes = weighted scores. No learning, no magic. Genre gets +2.0, mood gets +1.0, energy gets 0-1.0. That's the whole system. Every recommendation has a score and a reason. Most "AI" is just this: take inputs, apply formula, return ranked output.
 
-[**Model Card**](model_card.md)
+**Where bias hides:** Design decisions early on (what gets weighted, how much) determine everything downstream. I gave genre 2x mood's weight. That means genre-matched users get ~2.5x the score of mood-matched users. If my dataset skews pop, pop users win. If a user wants missing genre, they lose. Real systems compound this over millions of songs. Small decisions scale into massive inequalities. Missing genres aren't edge cases—they're features of the dataset, and they disappear users.
 
-Write 1 to 2 paragraphs here about what you learned:
-
-- about how recommenders turn data into predictions
-- about where bias or unfairness could show up in systems like this
+See [model_card.md](model_card.md) for full analysis.
 
 
 
