@@ -1,0 +1,29 @@
+graph TD
+    A["🏃 Run Club Members"] -->|Submit 2-3 songs| B["Song Submissions"]
+    C["📍 Route Posted on Instagram"] -->|Route details| D["Route Data"]
+    E["⏰ Run Context"] -->|Time, distance, pace| D
+
+    B --> F["RAG: Retrieve Data"]
+    D --> F
+
+    F -->|Song metadata| G["Agentic Reasoning Loop"]
+    F -->|Route characteristics| G
+
+    G --> H["Step 1: Extract Group Taste Profiles"]
+    H --> I["Step 2: Analyze Route Terrain & Environment"]
+    I --> J["Step 3: Map Route Sections to Music Needs"]
+    J --> K["Step 4: Match Group Preferences to Route Requirements"]
+    K --> L["Step 5: Build Narrative Playlist Flow"]
+    L --> M["Step 6: Generate Explanations"]
+
+    M --> N["🎵 Final Playlist<br/>+ Reasoning"]
+
+    N -->|Saturday morning| O["🏃 Run Club Runs Together<br/>& Listens"]
+    O -->|Feedback| P["Human Evaluation<br/>& Learning"]
+    P -.->|Insights for future| G
+
+    style A fill:#e1f5ff
+    style N fill:#c8e6c9
+    style O fill:#fff9c4
+    style G fill:#f3e5f5
+    style F fill:#ffe0b2
