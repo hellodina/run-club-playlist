@@ -1,0 +1,75 @@
+{
+  "run_id": "saturday-5k-park",
+  "run_date": "2024-07-27",
+  "group_members": [
+    {
+      "name": "Sarah",
+      "submissions": [
+        {
+          "title": "Morning Light",
+          "artist": "Indie Sunrise",
+          "genre": "indie",
+          "mood": "uplifting",
+          "bpm": 120,
+          "energy": 0.6,
+          "notes": "Love this for starts"
+        },
+        {
+          "title": "Steady Climb",
+          "artist": "Acoustic Trails",
+          "genre": "folk",
+          "mood": "determined",
+          "bpm": 130,
+          "energy": 0.7,
+          "notes": "Perfect for hills"
+        }
+      ]
+    },
+    {
+      "name": "Alex",
+      "submissions": [
+        {
+          "title": "High Energy Beats",
+          "artist": "Electronic Pulse",
+          "genre": "electronic",
+          "mood": "energetic",
+          "bpm": 145,
+          "energy": 0.85,
+          "notes": "Gets me pumped"
+        },
+        {
+          "title": "Urban Flow",
+          "artist": "Hip Hop Heroes",
+          "genre": "hip-hop",
+          "mood": "confident",
+          "bpm": 135,
+          "energy": 0.8,
+          "notes": "Motivational vibes"
+        }
+      ]
+    },
+    {
+      "name": "Jordan",
+      "submissions": [
+        {
+          "title": "Chill Vibes",
+          "artist": "Lofi Beats",
+          "genre": "lofi",
+          "mood": "relaxed",
+          "bpm": 85,
+          "energy": 0.3,
+          "notes": "Love mellow starts"
+        },
+        {
+          "title": "Victory Lap",
+          "artist": "Pop Champions",
+          "genre": "pop",
+          "mood": "celebratory",
+          "bpm": 155,
+          "energy": 0.9,
+          "notes": "Great for finishes"
+        }
+      ]
+    }
+  ]
+}
