@@ -1,136 +1,137 @@
-# 🎧 Model Card: Music Recommender Simulation
+# 🎧 Model Card: Run Club Playlist AI
 
-## 1. Model Name  
+## 1. Model Name
 
-**VibeFinder 1.0**  
-
----
-
-## 2. Intended Use  
-
-VibeFinder suggests songs based on user taste (genre, mood, energy). Built for classroom learning, not production use.
-
-Assumes user can articulate their taste in 3 dimensions. Works best for users with clear genre preference. Not designed for real-world discovery (which needs collaborative filtering, trends, artist data, etc.).  
+**RunSync 1.0** — Collaborative, route-aware playlist curator.
 
 ---
 
-## 3. How the Model Works  
+## 2. Intended Use
 
-User gives 3 inputs: favorite genre, favorite mood, target energy (0=mellow, 1=intense).
+RunSync suggests songs for run clubs. Groups submit preferences asynchronously (throughout week). AI curates playlist for specific route (Friday night). Designed for 2-5 runners on documented routes.
 
-System scores each song:
-- Genre match? +2.0 points
-- Mood match? +1.0 point
-- Energy close to target? 0 to 1.0 bonus (closer = higher)
+**Assumptions:** Users articulate taste in genre/mood. Routes have documented characteristics. Goal is GROUP harmony.
 
-Example: User wants pop + happy + energy 0.8. Song "Sunrise City" (pop, happy, 0.82 energy) scores 3.98 (2.0 + 1.0 + 0.98).
-
-Songs ranked by score. Top 5 returned with explanations of why they ranked.
-
-No ML. No learning. Pure rule-based scoring. Algorithm recipe locked in code.
+**NOT for:** Individual recommendations, real-time personalization, substitute for human DJ, 20+ person groups, undocumented routes.
 
 ---
 
-## 4. Data  
+## 3. How It Works
 
-16 songs total. 10 starter + 6 new (added hip-hop, country, R&B, dreamy, melancholic, uplifting moods).
+**Input:** Route ID + group submissions (2-3 songs per person).
 
-Genres: pop (2), lofi (3), rock (1), ambient (1), jazz (1), synthwave (1), indie pop (1), hip-hop (2), country (2), R&B (2).
+**6-step reasoning:**
+1. Extract taste profiles — Parse submissions, find patterns per person
+2. Analyze route — Read terrain, identify climb/recovery/finish sections
+3. Map sections — Determine music needs per section (BPM, energy, tone)
+4. Match preferences to requirements — Find conflicts (low energy person + climbing route)
+5. Build playlist — Order songs by section, pull from ALL group members
+6. Generate explanations — Plain language: why each song landed there
 
-Moods: happy, chill, intense, moody, relaxed, focused, dreamy, melancholic, uplifting.
-
-Missing: Classical, electronic, K-pop, reggae, metal. Missing moods: sad, angry, nostalgic, euphoric.
-
-No audio features. No lyrical content. No artist metadata. No popularity metrics.
-
-Dataset hand-picked, not representative of real music ecosystem.  
-
----
-
-## 5. Strengths  
-
-Works well for users with exact genre match in dataset. Genre Rat (hip-hop) and Study Buddy (lofi) get good recommendations.
-
-Energy bonus helps when genre/mood miss. Prevents all-or-nothing scoring.
-
-Explanations show WHY each song ranked. Transparency matters.
-
-Stable. Changing weights doesn't flip ranking (good for confidence, bad for flexibility).  
+**Example:** 5K with climbs. Sarah wants low energy. Step 4 flags conflict. Step 5 places her songs in recovery sections. Step 6 explains: "Respects Sarah's chill taste + matches the downhill finish."
 
 ---
 
-## 6. Limitations and Bias 
+## 4. Data
 
-System only uses genre, mood, energy. Misses artist, lyrics, cultural context, trends.
+**Submissions:** 3 group members, 2 songs each.
 
-Genre matching too strict. Exact match required. "Indie rock" ≠ "indie pop". Users seeking missing genres get no match bonus.
+**Routes:** 3 markdown files in `/data/routes/`. Include terrain, sections, BPM ranges, difficulty, time of day.
 
-Mood matching exact. "Energetic" ≠ "intense" even though similar. Limits flexibility.
+**Features:** Genre, mood, BPM, energy (0-1), artist, submitter name.
 
-Energy bonus continuous but weak (max +1.0) vs genre match (+2.0). Genre dominates everything.
+**Coverage:** Pop, hip-hop, electronic, lofi, indie, folk, acoustic, country, R&B. Happy, energetic, chill, determined, celebratory, relaxed, dreamy, melancholic, uplifting.
 
-Dataset small (16 songs) and unbalanced. Pop has 2 songs, R&B has 2, but some genres sparse. Small pool limits diversity for any user.
-
-Energy targets vs moods can contradict. User asked for "chill" mood + 0.95 energy gets high-energy chill songs. System doesn't catch conflict.
-
-No artist deduplication. Top 5 could be 5 songs from same artist if they all rank high.
-
-User preference tied to exact CSV values. Preference outside dataset range (e.g., energy 1.1) behaves unexpectedly.  
+**Gaps:** No classical, reggae, mashups. No sad/angry. No artist popularity. No real Strava/Spotify metadata.
 
 ---
 
-## 7. Evaluation  
+## 5. Strengths
 
-Tested 6 profiles total:
+✅ **Transparent reasoning:** All 6 steps shown. Users see WHY their songs landed where.
 
-**3 Standard profiles:**
-- Gym Rat (hip-hop, energetic, 0.9): Gets hip-hop songs ✓
-- Study Buddy (lofi, focused, 0.3): Gets lofi songs ✓
-- Country Dreamer (country, dreamy, 0.4): Gets country songs ✓
+✅ **Route-aware:** Understands climbs ≠ recoveries. Adapts music to terrain.
 
-**3 Stress test profiles:**
-- Paradox User (ambient, chill, 0.95 energy): Contradictory prefs exposed. Genre match wins despite energy conflict.
-- Indie Seeker (indie rock, intense, 0.7): No genre match in dataset. Fails hard. Falls back to mood only.
-- Minimalist (ambient, dreamy, 0.1): Works well. Finds low-energy songs.
+✅ **Collaborative:** Pulls from ALL group members. Not dictatorial.
 
-Surprise: Indie Seeker with missing genre gets ~1/3 score of matched users. Genre dominance real.
+✅ **Conflict-conscious:** Flags mismatches (preference vs terrain). Proposes compromises.
 
-Weight experiment: Halving genre + doubling energy kept same top 3 for all tested profiles. Ranking stable.
+✅ **Reproducible:** Full reasoning + playlist saved to JSON.
+
+✅ **Works across types:** Same logic handles 5K, 10K, half-marathon.
 
 ---
 
-## 8. Future Work  
+## 6. Limitations and Bias
 
-Fuzzy genre matching. "Indie rock" should partially match "indie pop". Use substring or category hierarchy.
+**Conflict detection too simple.** Only energy vs difficulty. Misses mood conflicts (enthusiastic vs reflective), genre saturation (same artist repeated).
 
-Catch contradictory preferences. Warn if user asks for "chill" mood + high energy.
+**Asynchronous is inflexible.** Built Friday; run Saturday. No in-the-moment feedback. Weather changes? Can't re-curate.
 
-Add artist deduplication. Don't return 3 songs from same artist.
+**Song selection basic.** Top N per section. No similarity metrics. Could pick songs that don't flow together.
 
-Expand dataset. 16 songs tiny. Need 100+ for real testing.
+**Route context incomplete.** No weather, altitude physiology, cultural significance. Just distance + elevation.
 
-Add popularity/recency. Should old songs rank same as new hits?
+**Group size limits.** Tested with 3. What about 20? One outlier with very different taste?
 
-Collaborative filtering. Learn from other users' taste, not just song attributes.
+**Bias toward submissions.** Can only recommend submitted songs. Can't suggest "electronic might work for climbs" based on what others prefer.
 
-Lyrical analysis. Current system ignores what songs are about.  
+**Language/culture assumptions.** "Energetic," "chill" are cultural. Different cultures define differently.
+
+**No accessibility.** Doesn't account for hearing loss, sensory sensitivities, runners recovering from injury (might want low BPM to keep pace easy, not because they "like chill music").
 
 ---
 
-## 9. Personal Reflection  
+## 7. Evaluation
 
-Building VibeFinder showed me that "AI recommendations" are mostly math on attributes, not magic. Every ranking is a weighted sum. Every recommendation has reasons.
+**Testing:** Ran on 3 routes. All completed without crashing. Outputs sensible.
 
-Biggest surprise: How much one design choice matters. Genre gets 2x more weight than mood. Half the time it determined everything. Change one number from 2.0 to 1.0 and you might think it breaks. It doesn't. The ranking stays same. Inflexibility is baked in early.
+**Taste extraction:** Correctly parsed 3 members. Identified unique genres/moods per person.
 
-Missing genres broke the system hard. User wanted indie rock, dataset had indie pop. No match = score tanked. Real Spotify doesn't work this way. They have millions of songs AND they learn from other users' behavior, not just attributes. My system is "content-based filtering" (look at what the song is) vs "collaborative filtering" (look at what users like).
+**Conflict detection:** Found 0 conflicts in test set (preferences aligned with route difficulty). Real scenarios would find more.
 
-Contradictions exposed gaps. Ask for chill + high energy, system doesn't complain. It just ranks. A real system might ask "are you sure?" or warn "these are opposites."
+**Playlist structure:** Matched sections to songs. Warm-up appropriate for start. Finish celebratory.
 
-Using AI helped. I asked Claude to generate songs for my dataset, design the scoring logic, test edge cases. But I had to verify everything. One generated song had energy 1.2 (impossible). Generated explanations sometimes made sense, sometimes didn't. I learned to prompt carefully: "Show me the math" not "make it work."
+**Reasoning transparency:** All 6 steps executed + shown + saved to JSON.
 
-Cleaned-up data matters. My CSV has consistent types, known ranges. Real music data is messy. Artists have 100 spellings. Genres overlap (metal-rock, indie-rock-alternative). Energy on 0-1 scale? Real platforms use 0-100 or category tags.
+**Surprise:** Song selection simpler than expected. Just top 2 per section. Real system needs similarity metrics, diversity checks, flow analysis.
 
-This changed how I think about Spotify playlists. What I thought was "Spotify knows me" is partly algorithmic luck. If Spotify's weights say "genre > mood" and I happen to love one genre, I'll get great recs. If I want an undersupported genre, I'm invisible. Real services fix this with collaborative data (what similar users liked) and editorial teams (humans pick too).
+---
 
-Small dataset = small insights. With 16 songs I can't really test filter bubbles or diversity failures. Real Spotify has millions. At scale, biases compound. If the algorithm favors pop, pop gets promoted more, gets more listens, climbs metrics, gets promoted more. My system just ranks once and stops.  
+## 8. Future Work
+
+1. **Conflict resolution:** Claude API for nuanced compromises, not templates
+2. **Similarity metrics:** Find songs matching taste + suitable for section
+3. **Diversity penalty:** Track artists; don't repeat
+4. **Real data:** Strava routes, Spotify songs (need auth)
+5. **Feedback loop:** "Did this playlist work?" Learn what succeeds
+6. **Accessibility:** Ask about hearing loss, sensory needs
+7. **Collaborative filtering:** Learn from other run clubs' choices
+
+---
+
+## 9. Personal Reflection
+
+### What I Learned
+
+VibeFinder was ranking. RunSync is negotiation.
+
+6-step reasoning forces clarity. Step 4 (match preferences to requirements) is where problem-solving actually happens. Can't hide behind "the algorithm decided" when users see all steps.
+
+Route context changes everything. What makes a "good song" depends on WHERE. Recommendations aren't universal; they're contextual.
+
+### How I Used AI (Claude)
+
+**Helpful:** 6-step reasoning structure. I'd started monolithic. Claude suggested breaking into steps with outputs. Made system trustworthy.
+
+**Flawed:** Claude suggested Spotipy library for real data. Project is for demo, not production. Adding dependencies complicates setup. I declined, kept local JSON/markdown. Right call.
+
+**I verified:** Claude generated route descriptions and BPMs. But I checked: Is 140 BPM realistic for climbs? Right vibe descriptor? Adjusted after verification.
+
+### My System's Honest Limits
+
+Works for 3 people on planned route. Breaks at scale (20 runners), in chaos (weather change), with outliers (one person, different taste).
+
+Real problem-solving = honest about what you can't do. This system balances known preferences against known routes. Can't learn, can't adapt in real-time, can't handle truly novel situations.
+
+Most worried about: System assumes all runners have same physical capacity. If someone's recovering from injury, low-BPM preference means "run easy, not crash," not "I like chill music." System conflates preference with capability. Could misrecommend.
