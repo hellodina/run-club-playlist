@@ -1,236 +1,243 @@
-# 🎵 Music Recommender Simulation
+# 🎵 Run Club Playlist AI
 
-## Project Summary
+## Base Project
+**Extended from:** VibeFinder 1.0 (Music Recommender Simulation, Module 3)
 
-In this project you will build and explain a small music recommender system.
-
-Your goal is to:
-
-- Represent songs and a user "taste profile" as data
-- Design a scoring rule that turns that data into recommendations
-- Evaluate what your system gets right and wrong
-- Reflect on how this mirrors real world AI recommenders
-
-Replace this paragraph with your own summary of what your version does.
+VibeFinder scored songs on genre, mood, energy for individual users. Run Club Playlist AI transforms it into a **collaborative, route-aware playlist curator** for running groups. Members submit songs asynchronously. AI curates a playlist that balances everyone's taste AND matches route terrain/environment.
 
 ---
 
-## How The System Works
+## Overview
 
-My recommender uses **genre, mood, and energy** to match songs to a user's taste.
+Run Club Playlist AI builds **collaborative playlists** for running groups.
 
-### Data
-- **Songs:** 16 total songs in `data/songs.csv` (10 starter + 6 new)
-- **Features per song:** genre, mood, energy, tempo_bpm, valence, danceability, acousticness
-- **Genres:** pop, lofi, rock, ambient, jazz, synthwave, indie pop, hip-hop, country, R&B
-- **Moods:** happy, chill, intense, moody, relaxed, focused, dreamy, melancholic, uplifting
+**Problem:** Run clubs need music that works for the GROUP and the ROUTE, not just individual taste.
 
-### User Profile
-Each user provides:
-- `favorite_genre` (e.g., "pop", "hip-hop", "lofi")
-- `favorite_mood` (e.g., "happy", "energetic", "focused")
-- `target_energy` (0.0 = mellow, 1.0 = intense)
-
-### Scoring Logic (Algorithm Recipe)
-For each song, I calculate a score:
-- **+2.0 points** if genre matches user's favorite (strongest signal)
-- **+1.0 point** if mood matches user's favorite (moderate signal)
-- **0.0 to 1.0 bonus** based on energy proximity (closer to target energy = higher bonus)
-
-**Energy Bonus Formula:** `max(0, 1.0 - |song.energy - user.target_energy|)`
-- If user wants energy 0.8 and song has 0.82, bonus = 1.0 - 0.02 = 0.98
-- If user wants energy 0.8 and song has 0.3, bonus = 1.0 - 0.5 = 0.5
-
-The system then sorts all songs by score (highest first) and returns the top 5 with explanations.
-
-### Test Personas
-I test the recommender with 3 diverse profiles:
-1. **Gym Rat** — hip-hop, energetic, energy 0.9
-2. **Study Buddy** — lofi, focused, energy 0.3
-3. **Country Dreamer** — country, dreamy, energy 0.4
-
-### Known Biases & Limitations
-- **Genre dominance:** Genre matches are worth 2.0 points (the most), so mood and energy are secondary
-- **Small dataset:** Only 16 songs limits diversity; some genres/moods are underrepresented
-- **Exact matching:** The system only rewards exact matches (e.g., "pop" matches "pop", but "indie pop" might not match "pop")
-- **Missing features:** The system ignores artist popularity, release date, and cultural context
+**Solution:** RAG + Agentic reasoning that retrieves route data, analyzes group preferences, uses 6-step reasoning to balance preferences against route, outputs narrative playlist with transparent explanations.
 
 ---
 
-## Running the Recommender
+## Architecture
 
-**Basic version (original output):**
-```bash
-python3 -m src.main
+See: `diagrams/architecture.mmd`
+
+**Data Flow:**
 ```
-
-**Table version (formatted output, optional extension):**
-```bash
-python3 -m src.main_with_table
+Input Layer:
+  • 🏃 Group song submissions (2-3 per runner)
+  • 📍 Route characteristics (distance, terrain, elevation, time of day)
+  • ⏰ Run context (pace, difficulty)
+        ↓
+RAG Layer (Retrieval-Augmented Generation):
+  • Retrieve route details from /data/routes/
+  • Retrieve song metadata from submissions
+        ↓
+Agentic Reasoning (6 Steps):
+  Step 1. Extract group taste profiles
+  Step 2. Analyze route requirements
+  Step 3. Map route sections to music needs
+  Step 4. Match preferences to requirements (find conflicts)
+  Step 5. Build narrative playlist flow
+  Step 6. Generate human-readable explanations
+        ↓
+Output Layer:
+  • 🎵 Final playlist (ordered by route sections)
+  • ✨ Explanations (why each section works)
+  • 🤖 Reasoning trace (all 6 steps visible)
 ```
 
 ---
 
-## Getting Started
+## Setup
 
-### Setup
+### Prerequisites
+- Python 3.7+
+- No external dependencies
 
-1. Create a virtual environment (optional but recommended):
-
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate      # Mac or Linux
-   .venv\Scripts\activate         # Windows
-
-2. Install dependencies
+### Install
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/hellodina/run-club-playlist.git
+cd run-club-playlist
+
+# Optional: virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
 ```
 
-3. Run the app:
+### Run
 
 ```bash
-python -m src.main
+# Default route (Saturday 5K park)
+python3 src/main.py
+
+# Other routes
+python3 src/main.py sunday-halfmarathon-hilly
+python3 src/main.py weekday-10k-tempo
 ```
 
-### Running Tests
+Available routes:
+- `saturday-5k-park` — Easy 5K, scenic, flat
+- `sunday-halfmarathon-hilly` — Hard 21.1K, mountain trails, 500m elevation
+- `weekday-10k-tempo` — Moderate 10K, urban, tempo effort
 
-Run the starter tests with:
+---
 
+## Sample Execution Output
+
+### Command
 ```bash
-pytest
+python3 src/main.py saturday-5k-park
 ```
 
-You can add more tests in `tests/test_recommender.py`.
-
----
-
-## Sample Recommendation Output
-
-Run `python3 -m src.main` to test all 3 profiles. Output:
+### Output (excerpt)
 
 ```
-============================================================
-Profile: Gym Rat
-Taste: hip-hop, energetic, energy 0.9
-============================================================
+📍 Loading route: saturday-5k-park...
+🤖 Running agentic playlist curator...
+================================================================================
+🎵 RUN CLUB PLAYLIST: saturday-5k-park
+================================================================================
 
-1. Street Cipher (Hard Flow)
-   Score: 2.99
-   genre match (+2.0) + energy similarity (+0.99)
+📊 PLAYLIST OVERVIEW
+Built collaborative playlist for 3 runners
 
-2. Beat Drop Glory (MC Rise)
-   Score: 2.95
-   genre match (+2.0) + energy similarity (+0.95)
+Taste Summary:
+Sarah likes folk, indie (uplifting, determined) | Alex likes hip-hop, electronic (energetic, confident) | Jordan likes lofi, pop (celebratory, relaxed)
 
-3. Storm Runner (Voltline)
-   Score: 0.99
-   energy similarity (+0.99)
+✨ HOW WE BALANCED THEM
+  • All preferences aligned well
 
-4. Gym Hero (Max Pulse)
-   Score: 0.97
-   energy similarity (+0.97)
+🎶 YOUR PLAYLIST
 
-5. Sunrise City (Neon Echo)
-   Score: 0.92
-   energy similarity (+0.92)
+[1] WARM-UP
+    Section: Start at park entrance, gentle warm-up
+    Music needs: Build momentum, 120-130 BPM, uplifting
+    Songs:
+      • Morning Light — Indie Sunrise (by Sarah)
+      • Steady Climb — Acoustic Trails (by Sarah)
 
+[2] MID-RUN
+    Section: Scenic overlooks, 2 gentle climbs
+    Music needs: Steady energy, 130-140 BPM, driving
+    Songs:
+      • High Energy Beats — Electronic Pulse (by Alex)
+      • Urban Flow — Hip Hop Heroes (by Alex)
 
-============================================================
-Profile: Study Buddy
-Taste: lofi, focused, energy 0.3
-============================================================
+[3] STRETCH
+    Section: Recovery section, scenic water views
+    Music needs: Moderate energy, 120-130 BPM, conversational
+    Songs:
+      • Chill Vibes — Lofi Beats (by Jordan)
+      • Victory Lap — Pop Champions (by Jordan)
 
-1. Focus Flow (LoRoom)
-   Score: 3.90
-   genre match (+2.0) + mood match (+1.0) + energy similarity (+0.90)
+[4] FINISH
+    Section: Downhill to finish, celebratory
+    Music needs: Celebratory, 140+ BPM, energetic
+    Songs:
+      • Victory Lap — Pop Champions (by Jordan)
+      • High Energy Beats — Electronic Pulse (by Alex)
 
-2. Library Rain (Paper Lanterns)
-   Score: 2.95
-   genre match (+2.0) + energy similarity (+0.95)
+🤖 HOW THE AI REASONED
+Step 1: Extract group taste profiles
+  → Extracted 3 profiles: ['Sarah', 'Alex', 'Jordan']
+Step 2: Analyze route requirements
+  → Route: 5.0 km, Easy, 4 sections
+Step 3: Map route sections to music needs
+  → Mapped 4 sections to music requirements
+Step 4: Match preferences to requirements
+  → Found 0 conflicts, proposed 0 compromises
+Step 5: Build narrative playlist flow
+  → Created 4 sections with 8 songs
+Step 6: Generate explanations
+  → Created human-readable reasoning explanations
 
-3. Midnight Coding (LoRoom)
-   Score: 2.88
-   genre match (+2.0) + energy similarity (+0.88)
-
-4. Spacewalk Thoughts (Orbit Bloom)
-   Score: 0.98
-   energy similarity (+0.98)
-
-5. Floating Dreams (Velvet Groove)
-   Score: 0.95
-   energy similarity (+0.95)
-
-
-============================================================
-Profile: Country Dreamer
-Taste: country, dreamy, energy 0.4
-============================================================
-
-1. Dusty Roads Home (Country Soul)
-   Score: 3.98
-   genre match (+2.0) + mood match (+1.0) + energy similarity (+0.98)
-
-2. Sunset Ballad (The Rustlers)
-   Score: 2.72
-   genre match (+2.0) + energy similarity (+0.72)
-
-3. Floating Dreams (Velvet Groove)
-   Score: 1.95
-   mood match (+1.0) + energy similarity (+0.95)
-
-4. Focus Flow (LoRoom)
-   Score: 1.00
-   energy similarity (+1.00)
-
-5. Midnight Coding (LoRoom)
-   Score: 0.98
-   energy similarity (+0.98)
+================================================================================
+✅ Playlist saved to: output_saturday-5k-park_playlist.json
 ```
 
 ---
 
-## Experiments You Tried
+## Design Decisions
 
-**Weight Shift Experiment:** Halved genre weight (2.0→1.0), doubled energy weight (1.0→2.0).
+**RAG over Fine-Tuning:** Route context is external data. Retrieval lets new routes be added without retraining.
 
-Result: Top 3 recommendations stayed same for both Gym Rat and Study Buddy. Scores shifted but ranking preserved. Genre signal so strong that halving it doesn't flip order.
+**6-Step Reasoning:** Multi-step makes decisions transparent. Users see Step 1, Step 4, etc. Builds trust.
 
-**Stress Testing:** Tested 3 edge case profiles:
-- Paradox User (wants ambient + chill but energy 0.95): Got genre match but poor energy fit. Contradiction not caught.
-- Indie Seeker (wants indie rock, missing from dataset): Zero genre match. Score ~1/3 of matched users.
-- Minimalist (wants very low energy 0.1): Works well. System handles low energy fine.
+**Asynchronous Submissions:** Real run clubs can't debate pre-run. Members submit throughout week; AI curates Friday.
 
-**Finding:** Genre dominance is real. Missing genre kills recommendations. Energy bonus insufficient to compensate.
+**JSON Output:** Captures full reasoning + playlist. Reproducible, text-based evidence.
+
+**Route Sections as Core:** A song fits THIS hill, not the whole run. More realistic.
 
 ---
 
-## Limitations and Risks
+## Testing
 
-**Genre matching too strict.** Exact match only. "Indie rock" gets no match bonus from "indie pop". Missing one genre cripples recommendations.
+### What Works
+- ✅ Route retrieval: Loads 3 routes correctly
+- ✅ Taste extraction: Identifies preferences
+- ✅ 6-step reasoning: All steps execute
+- ✅ Playlist structure: Matches sections
+- ✅ Reproducibility: JSON captures trace
+- ✅ Multiple routes: Works on 5K, 10K, half-marathon
 
-**Small dataset.** 16 songs limits discovery. Some genres sparse. Top 5 could all be same artist.
+### Known Limits
+- Conflict detection basic (energy vs difficulty only)
+- Song selection simple (top N). Could use similarity metrics.
+- Explanations template-based. Could use Claude API.
+- No diversity penalty. Could repeat artists.
 
-**Contradictions not caught.** User can request "chill" mood + 0.95 energy (contradictory). System ranks anyway.
+---
 
-**No context.** System ignores lyrics, trends, artist, release date, popularity. Only sees 3 attributes.
+## AI Collaboration
 
-**Energy bonus weak.** Genre +2.0 points dominates energy 0-1.0 bonus. Energy only matters when genres tied.
+### Helpful Suggestions
+- 6-step reasoning structure (transparency)
+- Realistic route descriptions (actual BPMs for effort)
+- Route sections mapping (music needs tied to terrain)
 
-**Exact mood matching.** "Energetic" ≠ "intense" even if semantically similar.
+### What I Verified/Fixed
+- Route parsing failed on markdown bold (**5 km**) — added string cleaning
+- Song selection too simple (all Sarah's) — pulled from all members
+- No conflict detection — added energy vs difficulty checks
 
-See model_card.md for full analysis.
+### Limitations Acknowledged
+- No Spotify/Strava integration (would need auth)
+- Routes hand-written, not from real APIs
+- No Collaborative Filtering
+- Edge case: Opposite preferences on climbs — flags but doesn't perfectly resolve
+
+---
+
+## Files
+
+```
+run-club-playlist/
+├── diagrams/
+│   └── architecture.mmd
+├── data/
+│   ├── routes/
+│   │   ├── saturday-5k-park.md
+│   │   ├── sunday-halfmarathon-hilly.md
+│   │   └── weekday-10k-tempo.md
+│   └── sample_submissions.json
+├── src/
+│   ├── route_retriever.py      (RAG retrieval)
+│   ├── playlist_curator.py     (Agentic 6-step)
+│   └── main.py                 (Orchestrator)
+├── README.md
+└── model_card.md
+```
 
 ---
 
 ## Reflection
 
-**How recommenders turn data into predictions:** It's math. User preferences + song attributes = weighted scores. No learning, no magic. Genre gets +2.0, mood gets +1.0, energy gets 0-1.0. That's the whole system. Every recommendation has a score and a reason. Most "AI" is just this: take inputs, apply formula, return ranked output.
+VibeFinder 1.0 was ranking. Run Club Playlist AI is negotiation.
 
-**Where bias hides:** Design decisions early on (what gets weighted, how much) determine everything downstream. I gave genre 2x mood's weight. That means genre-matched users get ~2.5x the score of mood-matched users. If my dataset skews pop, pop users win. If a user wants missing genre, they lose. Real systems compound this over millions of songs. Small decisions scale into massive inequalities. Missing genres aren't edge cases—they're features of the dataset, and they disappear users.
+When I made the 6 steps explicit, system became trustworthy. Users see Step 4 (match preferences to requirements) and understand why songs landed where they did. Transparency > accuracy.
 
-See [model_card.md](model_card.md) for full analysis.
+Route context mattered more than expected. Great 5K song might be terrible for 500m elevation. Real constraints reshape what "good taste" means.
 
-
-
+What's next: Claude API for personal explanations. Learn from feedback (did playlist work?). Closed loop beats one-shot curation.
